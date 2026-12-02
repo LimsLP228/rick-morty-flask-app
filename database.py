@@ -1,6 +1,8 @@
+import os
 import sqlite3
 
-DATABASE = "database.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "database.db")
 
 # Дозволені варіанти сортування у SQL (захист від SQL-ін'єкцій)
 SORT_OPTIONS = {
