@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Історія пошукових запитів{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="results-header">
+        <h2>Історія пошукових запитів (Rick and Morty API)</h2>
+        <div>
+            {% if history %}
+                <form action="{{ url_for('clear_history') }}" method="POST" onsubmit="return confirm('Очистити всю історію пошуку?');" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm">Очистити історію</button>
+                </form>
+            {% endif %}
+            <a href="{{ url_for('home') }}" class="btn btn-primary btn-sm">+ Новий пошук</a>
+        </div>
+    </div>
+
+    <p class="description">
+        Усі запити, виконані через форму пошуку, автоматично записуються в таблицю <code>search_history</code> бази даних SQLite.
+    </p>
+
+    {% if history %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 55px;">#</th>
+                        <th>Ім'я (запит)</th>
+                        <th>Фільтр статусу</th>
+                        <th style="width: 170px;">Знайдено персонажів</th>
+                        <th style="width: 185px;">Час виконання</th>
+                        <th style="width: 120px;">Дія</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history %}
+                        <tr>
+                            <td class="text-center">{{ h['id'] }}</td>
+                            <td class="font-bold">{{ h['query_name'] or '—' }}</td>
+                            <td>{{ h['query_status'] or 'Усі' }}</td>
+                            <td class="text-center"><span class="badge">{{ h['results_count'] }}</span></td>
+                            <td class="text-center text-small text-muted">{{ h['created_at'] }}</td>
+                            <td class="text-center">
+                                <a href="{{ url_for('search', name=h['query_name'], status=h['query_status']) }}" class="btn btn-secondary btn-sm">Повторити</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-text">Історія пошуку порожня.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Перейти до пошуку</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

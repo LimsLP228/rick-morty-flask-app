@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Редагування персонажа{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="results-header">
+        <h2>Редагування збереженого персонажа{% if character %} #{{ character['id'] }}{% endif %}</h2>
+        <a href="{{ url_for('saved') }}" class="btn btn-secondary">← Назад до списку</a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-error">
+            <strong>Помилка:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    {% if character %}
+        <div class="meta-info">
+            <span><strong>Внутрішній ID:</strong> {{ character['id'] }}</span> |
+            <span><strong>API ID:</strong> {{ character['external_id'] or 'Локальний' }}</span> |
+            <span><strong>Походження:</strong> {{ character['origin'] }}</span> |
+            <span><strong>Додано:</strong> {{ character['created_at'] }}</span>
+        </div>
+
+        <form action="{{ url_for('edit_character', char_id=character['id']) }}" method="POST" class="edit-form">
+            <div class="form-group">
+                <label for="name">Ім'я персонажа:</label>
+                <input type="text" id="name" name="name" value="{{ character['name'] }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="status">Статус:</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="Alive" {% if character['status']|lower == 'alive' %}selected{% endif %}>Alive</option>
+                    <option value="Dead" {% if character['status']|lower == 'dead' %}selected{% endif %}>Dead</option>
+                    <option value="Unknown" {% if character['status']|lower == 'unknown' %}selected{% endif %}>Unknown</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="species">Вид (Species):</label>
+                <input type="text" id="species" name="species" value="{{ character['species'] }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Поточна локація:</label>
+                <input type="text" id="location" name="location" value="{{ character['location'] }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Персональна примітка:</label>
+                <textarea id="notes" name="notes" rows="3" class="form-control" placeholder="Додайте власний коментар...">{{ character['notes'] }}</textarea>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-success">Зберегти зміни</button>
+                <a href="{{ url_for('saved') }}" class="btn btn-secondary">Скасувати</a>
+            </div>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{% if character %}{{ character.name }} - Деталі{% else %}Не знайдено{% endif %}{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="results-header">
+        <h2>Детальна інформація про персонажа</h2>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">← До пошуку</a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-error">
+            <strong>Помилка:</strong> {{ error }}
+        </div>
+    {% elif character %}
+        <div class="detail-layout">
+            <img src="{{ character.image_url }}" alt="{{ character.name }}" class="detail-avatar">
+            <div class="detail-info">
+                <h3>{{ character.name }}</h3>
+                <p><span class="status-badge status-{{ character.status|lower }}">{{ character.status }}</span></p>
+
+                <table class="detail-table">
+                    <tr><th>API ID:</th><td>#{{ character.external_id }}</td></tr>
+                    <tr><th>Вид (Species):</th><td>{{ character.species }}</td></tr>
+                    <tr><th>Стать (Gender):</th><td>{{ character.gender }}</td></tr>
+                    <tr><th>Походження (Origin):</th><td>{{ character.origin }}</td></tr>
+                    <tr><th>Поточна локація:</th><td>{{ character.location }}</td></tr>
+                    <tr><th>Кількість епізодів:</th><td>{{ character.episodes_count }}</td></tr>
+                    {% if character.episode_numbers %}
+                        <tr><th>Перші епізоди (№):</th><td>{{ character.episode_numbers|join(", ") }}{% if character.episodes_count > 10 %} ...{% endif %}</td></tr>
+                    {% endif %}
+                </table>
+
+                <div class="detail-actions">
+                    {% if character.is_saved %}
+                        <a href="{{ url_for('edit_character', char_id=character.saved_id) }}" class="btn btn-warning">Редагувати в БД</a>
+                        <a href="{{ url_for('saved') }}" class="btn btn-primary">Перейти до збережених</a>
+                    {% else %}
+                        <form action="{{ url_for('save_character') }}" method="POST">
+                            <input type="hidden" name="external_id" value="{{ character.external_id }}">
+                            <input type="hidden" name="name" value="{{ character.name }}">
+                            <input type="hidden" name="status" value="{{ character.status }}">
+                            <input type="hidden" name="species" value="{{ character.species }}">
+                            <input type="hidden" name="gender" value="{{ character.gender }}">
+                            <input type="hidden" name="origin" value="{{ character.origin }}">
+                            <input type="hidden" name="location" value="{{ character.location }}">
+                            <input type="hidden" name="image_url" value="{{ character.image_url }}">
+                            <input type="hidden" name="episodes_count" value="{{ character.episodes_count }}">
+                            <button type="submit" class="btn btn-success">+ Зберегти персонажа в SQLite</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Пошук персонажів - Rick & Morty API{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Пошук персонажів через зовнішній Rick and Morty API</h2>
+    <p class="description">
+        Введіть ім'я персонажа та (за потреби) його статус життя для пошуку через публічний сервіс <strong>rickandmortyapi.com</strong>. Знайдених персонажів можна переглянути детально та зберегти до локальної бази SQLite.
+    </p>
+
+    {% if error %}
+        <div class="alert alert-error">
+            <strong>Помилка:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <form action="{{ url_for('search') }}" method="GET" class="search-form">
+        <div class="form-group">
+            <label for="name">Ім'я персонажа:</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Наприклад: Rick, Morty, Summer, Beth"
+                class="form-control"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Статус (необов'язково):</label>
+            <select id="status" name="status" class="form-control">
+                <option value="">Усі статуси</option>
+                <option value="alive">Alive (Живий)</option>
+                <option value="dead">Dead (Мертвий)</option>
+                <option value="unknown">Unknown (Невідомо)</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Знайти персонажів</button>
+    </form>
+</section>
+
+<section class="info-box">
+    <h3>Можливості застосунку:</h3>
+    <ul>
+        <li><strong>Зовнішній API:</strong> завантаження персонажів із <a href="https://rickandmortyapi.com/" target="_blank">rickandmortyapi.com</a> із перетворенням JSON-даних.</li>
+        <li><strong>Детальна картка та історія:</strong> перегляд повної інформації про кожного персонажа та журнал пошукових запитів.</li>
+        <li><strong>Локальне сховище SQLite:</strong> збереження, SQL-пошук/фільтрація, редагування нотаток та видалення без залежності від API.</li>
+        <li><strong>Власний REST API:</strong> доступ до збережених даних у форматі JSON через <code>/api/characters</code>.</li>
+    </ul>
+</section>
+{% endblock %}

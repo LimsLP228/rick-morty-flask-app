@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Збережені персонажі (SQLite){% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="results-header">
+        <h2>Збережені персонажі в локальній базі SQLite</h2>
+        <div>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">+ Додати через API</a>
+            <a href="{{ url_for('api_get_characters') }}" target="_blank" class="btn btn-secondary">REST API (JSON)</a>
+        </div>
+    </div>
+
+    <!-- Локальний пошук, фільтрація та сортування засобами SQL -->
+    <form action="{{ url_for('saved') }}" method="GET" class="filter-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ q }}"
+            placeholder="Пошук за іменем, видом чи локацією..."
+            class="form-control filter-input"
+        >
+        <select name="status" class="form-control filter-select">
+            <option value="">Усі статуси</option>
+            <option value="alive" {% if status == 'alive' %}selected{% endif %}>Alive</option>
+            <option value="dead" {% if status == 'dead' %}selected{% endif %}>Dead</option>
+            <option value="unknown" {% if status == 'unknown' %}selected{% endif %}>Unknown</option>
+        </select>
+        <select name="sort" class="form-control filter-select">
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Спочатку нові</option>
+            <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>За іменем (А–Z)</option>
+            <option value="episodes_desc" {% if sort_by == 'episodes_desc' %}selected{% endif %}>За кількістю епізодів</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Фільтрувати</button>
+        {% if q or status or sort_by != 'newest' %}
+            <a href="{{ url_for('saved') }}" class="btn btn-secondary">Скинути</a>
+        {% endif %}
+    </form>
+
+    {% if characters %}
+        <p class="summary-text">Знайдено записів у базі даних: <strong>{{ characters|length }}</strong></p>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 45px;">ID</th>
+                        <th style="width: 65px;">Фото</th>
+                        <th>Ім'я персонажа</th>
+                        <th style="width: 90px;">Статус</th>
+                        <th>Вид</th>
+                        <th>Локація</th>
+                        <th style="width: 75px;">Епізоди</th>
+                        <th>Примітка</th>
+                        <th style="width: 175px;">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in characters %}
+                        <tr>
+                            <td class="text-center font-bold">{{ c['id'] }}</td>
+                            <td class="text-center">
+                                {% if c['image_url'] %}
+                                    <img src="{{ c['image_url'] }}" alt="{{ c['name'] }}" class="table-thumb">
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="font-bold">
+                                {% if c['external_id'] %}
+                                    <a href="{{ url_for('character_detail', external_id=c['external_id']) }}">{{ c['name'] }}</a>
+                                {% else %}
+                                    {{ c['name'] }}
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="status-badge status-{{ c['status']|lower }}">{{ c['status'] }}</span>
+                            </td>
+                            <td>{{ c['species'] }}</td>
+                            <td class="text-muted">{{ c['location'] }}</td>
+                            <td class="text-center">{{ c['episodes_count'] }}</td>
+                            <td class="text-small text-muted">{{ c['notes'] or '—' }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('edit_character', char_id=c['id']) }}" class="btn btn-warning btn-sm">Редагувати</a>
+                                    <form action="{{ url_for('delete_character', char_id=c['id']) }}" method="POST" onsubmit="return confirm('Видалити персонажа з локальної бази?');" style="display:inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-text">Персонажів не знайдено.</p>
+            <p>Змініть критерії фільтрації або додайте нових персонажів через зовнішній API.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Пошук через API</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

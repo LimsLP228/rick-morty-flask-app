@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Результати пошуку - Rick & Morty{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="results-header">
+        <h2>Результати пошуку (Rick and Morty API)</h2>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Новий пошук</a>
+    </div>
+
+    {% if characters %}
+        <p class="summary-text">
+            Знайдено персонажів: <strong>{{ meta.count }}</strong>
+            {% if name %} за іменем «<strong>{{ name }}</strong>»{% endif %}
+            {% if status %} зі статусом «<strong>{{ status }}</strong>»{% endif %}
+            (сторінка {{ meta.current_page }} з {{ meta.pages }})
+        </p>
+
+        <div class="characters-grid">
+            {% for char in characters %}
+                <article class="char-card">
+                    <img src="{{ char.image_url }}" alt="{{ char.name }}" class="char-avatar">
+                    <div class="char-info">
+                        <div class="char-top">
+                            <span class="badge">API ID #{{ char.external_id }}</span>
+                            <span class="status-badge status-{{ char.status|lower }}">{{ char.status }}</span>
+                        </div>
+                        <h3 class="char-name">
+                            <a href="{{ url_for('character_detail', external_id=char.external_id) }}">{{ char.name }}</a>
+                        </h3>
+                        <p class="char-meta"><strong>Вид:</strong> {{ char.species }} ({{ char.gender }})</p>
+                        <p class="char-meta"><strong>Походження:</strong> {{ char.origin }}</p>
+                        <p class="char-meta"><strong>Локація:</strong> {{ char.location }}</p>
+                        <p class="char-meta"><strong>Епізодів:</strong> {{ char.episodes_count }}</p>
+
+                        <div class="char-actions">
+                            <a href="{{ url_for('character_detail', external_id=char.external_id) }}" class="btn btn-secondary btn-sm">Детальніше</a>
+                            {% if char.is_saved %}
+                                <span class="btn btn-disabled btn-sm">✓ Збережено</span>
+                            {% else %}
+                                <form action="{{ url_for('save_character') }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="external_id" value="{{ char.external_id }}">
+                                    <input type="hidden" name="name" value="{{ char.name }}">
+                                    <input type="hidden" name="status" value="{{ char.status }}">
+                                    <input type="hidden" name="species" value="{{ char.species }}">
+                                    <input type="hidden" name="gender" value="{{ char.gender }}">
+                                    <input type="hidden" name="origin" value="{{ char.origin }}">
+                                    <input type="hidden" name="location" value="{{ char.location }}">
+                                    <input type="hidden" name="image_url" value="{{ char.image_url }}">
+                                    <input type="hidden" name="episodes_count" value="{{ char.episodes_count }}">
+                                    <button type="submit" class="btn btn-success btn-sm">+ Зберегти в БД</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if meta.pages > 1 %}
+            <div class="pagination">
+                {% if meta.current_page > 1 %}
+                    <a href="{{ url_for('search', name=name, status=status, page=meta.current_page - 1) }}" class="btn btn-secondary btn-sm">← Попередня</a>
+                {% endif %}
+                <span class="page-info">Сторінка {{ meta.current_page }} з {{ meta.pages }}</span>
+                {% if meta.current_page < meta.pages %}
+                    <a href="{{ url_for('search', name=name, status=status, page=meta.current_page + 1) }}" class="btn btn-secondary btn-sm">Наступна →</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-text">За вашим запитом персонажів не знайдено.</p>
+            <p>Спробуйте змінити ім'я або обрати інший статус у формі пошуку.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">Повернутися до пошуку</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rick & Morty API - Інтеграційний вебзастосунок{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <a href="{{ url_for('home') }}" class="logo">Rick & Morty Database</a>
+            <nav class="main-nav">
+                <a href="{{ url_for('home') }}" class="nav-link">Пошук (API)</a>
+                <a href="{{ url_for('saved') }}" class="nav-link">Збережені персонажі</a>
+                <a href="{{ url_for('history') }}" class="nav-link">Історія пошуку</a>
+                <a href="{{ url_for('api_get_characters') }}" target="_blank" class="nav-link nav-api">REST API (JSON)</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, msg in messages %}
+                        <div class="alert alert-{{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Самостійна робота | Варіант 7: Rick and Morty API | Студент: Черновол Олександр (гр. 302) | 2026</p>
+        </div>
+    </footer>
+</body>
+</html>
